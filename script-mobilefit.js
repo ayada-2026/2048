@@ -6,6 +6,8 @@ const scoreText = document.getElementById("scoreText");
 const bestScoreText = document.getElementById("bestScoreText");
 const statusText = document.getElementById("statusText");
 const resetButton = document.getElementById("resetButton");
+const overlayResetButton = document.getElementById("overlayResetButton");
+const gameOverOverlay = document.getElementById("gameOverOverlay");
 const arrowButtons = Array.from(document.querySelectorAll("[data-direction]"));
 
 let board = [];
@@ -215,6 +217,21 @@ function getTileClass(value) {
   return `tile-${value}`;
 }
 
+function vibrate(pattern) {
+  if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") {
+    return;
+  }
+
+  navigator.vibrate(pattern);
+}
+
+function updateOverlay() {
+  const isVisible = gameOver;
+
+  gameOverOverlay.classList.toggle("is-visible", isVisible);
+  gameOverOverlay.setAttribute("aria-hidden", isVisible ? "false" : "true");
+}
+
 function renderBoard() {
   boardElement.innerHTML = "";
 
@@ -242,6 +259,7 @@ function renderBoard() {
   scoreText.textContent = String(score);
   bestScoreText.textContent = String(bestScore);
   statusText.textContent = getStatusText();
+  updateOverlay();
 }
 
 function startNewGame() {
@@ -266,6 +284,10 @@ function handleMove(direction) {
   board = addRandomTile(result.board);
   score += result.scoreGained;
 
+  if (result.scoreGained > 0) {
+    vibrate(18);
+  }
+
   if (score > bestScore) {
     bestScore = score;
     saveBestScore(bestScore);
@@ -277,6 +299,7 @@ function handleMove(direction) {
 
   if (!canMove(board)) {
     gameOver = true;
+    vibrate([80, 40, 120]);
   }
 
   renderBoard();
@@ -345,6 +368,7 @@ function handleTouchEnd(event) {
 }
 
 resetButton.addEventListener("click", startNewGame);
+overlayResetButton.addEventListener("click", startNewGame);
 arrowButtons.forEach((button) => {
   button.addEventListener("click", () => {
     handleMove(button.dataset.direction);

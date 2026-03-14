@@ -28,6 +28,14 @@
 
     <section class="board-card">
       <div class="board" id="gameBoard" aria-label="2048 보드"></div>
+      <div class="game-over-overlay" id="gameOverOverlay" aria-hidden="true">
+        <div class="overlay-card">
+          <p class="overlay-eyebrow">게임 종료</p>
+          <h2>더 이상 움직일 수 없어요</h2>
+          <p class="overlay-copy">새 게임 버튼을 눌러 다시 시작해 보세요.</p>
+          <button type="button" class="overlay-button" id="overlayResetButton">다시 시작</button>
+        </div>
+      </div>
     </section>
 
     <section class="side-panel">

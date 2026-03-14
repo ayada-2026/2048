@@ -125,6 +125,7 @@ body {
 .board-card {
   grid-area: board;
   padding: 22px;
+  position: relative;
 }
 
 .board {
@@ -275,6 +276,85 @@ body {
   line-height: 1.65;
 }
 
+.game-over-overlay {
+  position: absolute;
+  inset: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border-radius: 28px;
+  background: rgba(47, 36, 25, 0.42);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.game-over-overlay.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.overlay-card {
+  width: min(100%, 360px);
+  padding: 24px 22px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, rgba(255, 248, 239, 0.98), rgba(246, 232, 214, 0.98));
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 20px 48px rgba(50, 30, 12, 0.24);
+  transform: translateY(10px) scale(0.96);
+  transition: transform 0.22s ease;
+}
+
+.game-over-overlay.is-visible .overlay-card {
+  transform: translateY(0) scale(1);
+}
+
+.overlay-eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.overlay-card h2 {
+  margin: 10px 0 0;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  line-height: 1.15;
+}
+
+.overlay-copy {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.overlay-button {
+  margin-top: 18px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #8d4f25, #713812);
+  color: #fffaf4;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.overlay-button:hover {
+  opacity: 0.95;
+}
+
+.overlay-button:active {
+  transform: translateY(1px);
+}
+
 @keyframes tile-pop {
   0% { transform: scale(0.82); }
   100% { transform: scale(1); }
@@ -358,6 +438,27 @@ body {
     gap: 8px;
     padding: 8px;
     border-radius: 20px;
+  }
+
+  .game-over-overlay {
+    inset: 10px;
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .overlay-card {
+    padding: 20px 16px;
+    border-radius: 22px;
+  }
+
+  .overlay-copy {
+    font-size: 0.92rem;
+  }
+
+  .overlay-button {
+    min-height: 42px;
+    width: 100%;
+    border-radius: 14px;
   }
 
   .cell,
