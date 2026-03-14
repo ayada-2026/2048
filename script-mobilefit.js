@@ -13,6 +13,9 @@ let score = 0;
 let bestScore = loadBestScore();
 let won = false;
 let gameOver = false;
+let touchStartX = 0;
+let touchStartY = 0;
+let touchActive = false;
 
 function createEmptyBoard() {
   return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
@@ -190,14 +193,14 @@ function saveBestScore(nextBestScore) {
 
 function getStatusText() {
   if (gameOver) {
-    return "Game over. Start a new run and try again.";
+    return "게임 오버. 새 게임으로 다시 도전해 보세요.";
   }
 
   if (won) {
-    return "2048 reached. Keep going if you want a bigger tile.";
+    return "2048 달성. 계속 이어서 더 큰 숫자도 노려볼 수 있어요.";
   }
 
-  return "Combine matching tiles to reach 2048.";
+  return "같은 숫자를 합쳐 2048을 만들어 보세요.";
 }
 
 function getTileClass(value) {
@@ -223,7 +226,7 @@ function renderBoard() {
       cell.className = "cell";
       tile.className = `tile ${getTileClass(value)}`;
       tile.textContent = value === 0 ? "" : String(value);
-      tile.setAttribute("aria-label", value === 0 ? "Empty cell" : `Tile ${value}`);
+      tile.setAttribute("aria-label", value === 0 ? "빈 칸" : `${value} 타일`);
       tile.dataset.row = String(rowIndex);
       tile.dataset.col = String(colIndex);
 
@@ -297,6 +300,50 @@ function handleKeyDown(event) {
   handleMove(direction);
 }
 
+function handleTouchStart(event) {
+  const firstTouch = event.touches[0];
+
+  if (!firstTouch) {
+    return;
+  }
+
+  touchStartX = firstTouch.clientX;
+  touchStartY = firstTouch.clientY;
+  touchActive = true;
+}
+
+function handleTouchEnd(event) {
+  if (!touchActive) {
+    return;
+  }
+
+  const endTouch = event.changedTouches[0];
+
+  if (!endTouch) {
+    touchActive = false;
+    return;
+  }
+
+  const deltaX = endTouch.clientX - touchStartX;
+  const deltaY = endTouch.clientY - touchStartY;
+  const absX = Math.abs(deltaX);
+  const absY = Math.abs(deltaY);
+  const minSwipeDistance = 24;
+
+  touchActive = false;
+
+  if (absX < minSwipeDistance && absY < minSwipeDistance) {
+    return;
+  }
+
+  if (absX > absY) {
+    handleMove(deltaX > 0 ? "right" : "left");
+    return;
+  }
+
+  handleMove(deltaY > 0 ? "down" : "up");
+}
+
 resetButton.addEventListener("click", startNewGame);
 arrowButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -304,6 +351,8 @@ arrowButtons.forEach((button) => {
   });
 });
 window.addEventListener("keydown", handleKeyDown);
+boardElement.addEventListener("touchstart", handleTouchStart, { passive: true });
+boardElement.addEventListener("touchend", handleTouchEnd, { passive: true });
 
 renderBoard();
 startNewGame();

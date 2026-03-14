@@ -33,6 +33,7 @@ body {
     radial-gradient(circle at top left, rgba(255, 255, 255, 0.88), transparent 32%),
     radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.35), transparent 22%),
     linear-gradient(180deg, var(--bg-top), var(--bg-mid) 58%, var(--bg-bottom));
+  overscroll-behavior: none;
 }
 
 .game-shell {
@@ -133,6 +134,9 @@ body {
   padding: 12px;
   background: linear-gradient(180deg, #b48761, #a1744d);
   border-radius: 28px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .cell {
@@ -302,6 +306,7 @@ body {
 
   .game-shell {
     gap: 8px;
+    min-height: 100dvh;
   }
 
   .hero-card,

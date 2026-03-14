@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>2048 Game</title>
+  <title>2048 게임</title>
   <link rel="stylesheet" href="style-mobilefit.css?v=3">
 </head>
 <body>
@@ -11,10 +11,10 @@
     <section class="hero-card">
       <div class="hero-copy">
         <h1>2048</h1>
-        <p class="subtitle" id="statusText">Combine matching tiles to reach 2048.</p>
+        <p class="subtitle" id="statusText">같은 숫자를 합쳐 2048을 만들어 보세요.</p>
       </div>
 
-      <div class="score-row" aria-label="Score information">
+      <div class="score-row" aria-label="점수 정보">
         <article class="score-card score-card-main">
           <span class="score-label">SCORE</span>
           <strong class="score-value" id="scoreText">0</strong>
@@ -27,39 +27,39 @@
     </section>
 
     <section class="board-card">
-      <div class="board" id="gameBoard" aria-label="2048 board"></div>
+      <div class="board" id="gameBoard" aria-label="2048 보드"></div>
     </section>
 
     <section class="side-panel">
       <article class="control-card">
         <div class="control-header">
-          <h2>Controls</h2>
-          <button type="button" class="reset-button" id="resetButton">New Game</button>
+          <h2>조작 방법</h2>
+          <button type="button" class="reset-button" id="resetButton">새 게임</button>
         </div>
 
         <div class="control-copy">
-          <p>Use the keyboard arrows or the buttons below to move tiles.</p>
-          <p>Each valid move spawns one new tile.</p>
-          <p>The game ends when no more moves are possible.</p>
+          <p>키보드 방향키, 아래 버튼, 또는 손가락 스와이프로 타일을 움직일 수 있어요.</p>
+          <p>유효하게 한 번 움직일 때마다 새로운 숫자 타일이 하나 생겨요.</p>
+          <p>더 이상 움직일 수 없으면 게임이 끝나요.</p>
         </div>
 
-        <div class="arrow-pad" aria-label="Direction buttons">
-          <button type="button" class="arrow-button arrow-up" data-direction="up" aria-label="Move up">&uarr;</button>
+        <div class="arrow-pad" aria-label="방향 버튼">
+          <button type="button" class="arrow-button arrow-up" data-direction="up" aria-label="위로 이동">&uarr;</button>
           <div class="arrow-row">
-            <button type="button" class="arrow-button" data-direction="left" aria-label="Move left">&larr;</button>
-            <button type="button" class="arrow-button" data-direction="down" aria-label="Move down">&darr;</button>
-            <button type="button" class="arrow-button" data-direction="right" aria-label="Move right">&rarr;</button>
+            <button type="button" class="arrow-button" data-direction="left" aria-label="왼쪽으로 이동">&larr;</button>
+            <button type="button" class="arrow-button" data-direction="down" aria-label="아래로 이동">&darr;</button>
+            <button type="button" class="arrow-button" data-direction="right" aria-label="오른쪽으로 이동">&rarr;</button>
           </div>
         </div>
       </article>
 
       <article class="control-card ideas-card">
-        <h2>Good Next Features</h2>
+        <h2>다음에 붙이기 좋은 기능</h2>
         <ul class="ideas-list">
-          <li>More detailed move and merge animations</li>
-          <li>Auto-save and resume the current board</li>
-          <li>Touch swipe controls</li>
-          <li>Variant rules like 5x5 or timed mode</li>
+          <li>타일 이동과 합치기 애니메이션 더 세분화</li>
+          <li>현재 보드 자동 저장과 이어하기</li>
+          <li>진동 피드백이나 효과음 추가</li>
+          <li>5x5 모드나 제한 시간 모드 같은 변형 규칙</li>
         </ul>
       </article>
     </section>
