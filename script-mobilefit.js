@@ -18,6 +18,7 @@ let gameOver = false;
 let touchStartX = 0;
 let touchStartY = 0;
 let touchActive = false;
+let audioContext = null;
 
 function createEmptyBoard() {
   return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
@@ -225,6 +226,54 @@ function vibrate(pattern) {
   navigator.vibrate(pattern);
 }
 
+function getAudioContext() {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) {
+    return null;
+  }
+
+  if (!audioContext) {
+    audioContext = new AudioContextClass();
+  }
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume().catch(() => {});
+  }
+
+  return audioContext;
+}
+
+function playGameOverSound() {
+  const context = getAudioContext();
+
+  if (!context) {
+    return;
+  }
+
+  const now = context.currentTime;
+  const oscillator = context.createOscillator();
+  const gainNode = context.createGain();
+
+  oscillator.type = "triangle";
+  oscillator.frequency.setValueAtTime(440, now);
+  oscillator.frequency.exponentialRampToValueAtTime(220, now + 0.26);
+
+  gainNode.gain.setValueAtTime(0.0001, now);
+  gainNode.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+  gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+  oscillator.connect(gainNode);
+  gainNode.connect(context.destination);
+
+  oscillator.start(now);
+  oscillator.stop(now + 0.3);
+}
+
 function updateOverlay() {
   const isVisible = gameOver;
 
@@ -300,6 +349,7 @@ function handleMove(direction) {
   if (!canMove(board)) {
     gameOver = true;
     vibrate([80, 40, 120]);
+    playGameOverSound();
   }
 
   renderBoard();
