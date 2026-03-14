@@ -1,0 +1,408 @@
+:root {
+  --bg-top: #f8ead8;
+  --bg-mid: #f7d8b2;
+  --bg-bottom: #eeb37d;
+  --panel: rgba(255, 250, 243, 0.9);
+  --panel-strong: #f7efe3;
+  --board: #b88b63;
+  --cell: rgba(255, 245, 232, 0.24);
+  --ink: #2f2419;
+  --muted: #6f5a45;
+  --accent: #8d4f25;
+  --accent-strong: #733c18;
+  --shadow: 0 24px 60px rgba(114, 63, 26, 0.18);
+  --tile-shadow: 0 10px 20px rgba(87, 52, 25, 0.18);
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  padding: 18px;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.88), transparent 32%),
+    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.35), transparent 22%),
+    linear-gradient(180deg, var(--bg-top), var(--bg-mid) 58%, var(--bg-bottom));
+}
+
+.game-shell {
+  width: min(100%, 1080px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+  grid-template-areas:
+    "hero side"
+    "board side";
+  gap: 18px;
+}
+
+.hero-card,
+.board-card,
+.control-card {
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 30px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+
+.hero-card {
+  grid-area: hero;
+  padding: 24px 26px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.hero-copy h1,
+.control-card h2 {
+  margin: 0;
+}
+
+.hero-copy h1 {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 0.95;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+
+.subtitle {
+  margin: 12px 0 0;
+  max-width: 34ch;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.score-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.score-card {
+  min-width: 110px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  color: #fffaf4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.score-card-main {
+  background: linear-gradient(180deg, #3f2c1d, #24180f);
+}
+
+.score-card-best {
+  background: linear-gradient(180deg, #d88a2f, #ba5f1f);
+}
+
+.score-label {
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  opacity: 0.84;
+}
+
+.score-value {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 900;
+}
+
+.board-card {
+  grid-area: board;
+  padding: 22px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px;
+  background: linear-gradient(180deg, #b48761, #a1744d);
+  border-radius: 28px;
+}
+
+.cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 22px;
+  background: var(--cell);
+  overflow: hidden;
+}
+
+.cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  font-weight: 900;
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  box-shadow: var(--tile-shadow);
+  transform: scale(1);
+  transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.tile-pop {
+  animation: tile-pop 0.18s ease;
+}
+
+.tile-empty {
+  background: transparent;
+  color: transparent;
+  box-shadow: none;
+}
+
+.tile-2 { background: #f8f2e8; color: #766758; }
+.tile-4 { background: #f5e2ca; color: #725f49; }
+.tile-8 { background: #f3ab6a; color: #fffaf3; }
+.tile-16 { background: #f28e51; color: #fffaf3; }
+.tile-32 { background: #eb7444; color: #fffaf3; }
+.tile-64 { background: #de5a33; color: #fffaf3; }
+.tile-128 { background: #efcd68; color: #594516; font-size: clamp(1.2rem, 3vw, 1.9rem); }
+.tile-256 { background: #e9c04a; color: #4b3910; font-size: clamp(1.2rem, 3vw, 1.9rem); }
+.tile-512 { background: #dbb338; color: #433009; font-size: clamp(1.2rem, 3vw, 1.9rem); }
+.tile-1024 { background: #63c799; color: #fffaf3; font-size: clamp(1rem, 2.8vw, 1.6rem); }
+.tile-2048 { background: #2fb37d; color: #fffaf3; font-size: clamp(1rem, 2.8vw, 1.6rem); }
+.tile-super { background: #3c84d6; color: #fffaf3; font-size: clamp(0.95rem, 2.5vw, 1.45rem); }
+
+.side-panel {
+  grid-area: side;
+  display: grid;
+  gap: 18px;
+}
+
+.control-card {
+  padding: 22px;
+}
+
+.control-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reset-button,
+.arrow-button {
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.reset-button {
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #8d4f25, #713812);
+  color: #fffaf4;
+  font-weight: 800;
+}
+
+.reset-button:hover,
+.arrow-button:hover {
+  opacity: 0.95;
+}
+
+.reset-button:active,
+.arrow-button:active {
+  transform: translateY(1px);
+}
+
+.control-copy {
+  margin-top: 18px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.control-copy p {
+  margin: 0 0 10px;
+}
+
+.arrow-pad {
+  margin-top: 22px;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+}
+
+.arrow-row {
+  display: flex;
+  gap: 10px;
+}
+
+.arrow-button {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #efe0cf, #e4ceb7);
+  color: var(--accent-strong);
+  font-size: 1.5rem;
+  font-weight: 900;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.ideas-list {
+  margin: 18px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+@keyframes tile-pop {
+  0% { transform: scale(0.82); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 920px) {
+  .game-shell {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "hero"
+      "board"
+      "side";
+  }
+
+  .hero-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .score-row {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 0;
+  }
+
+  .game-shell {
+    gap: 8px;
+  }
+
+  .hero-card,
+  .board-card,
+  .control-card {
+    border-radius: 0;
+  }
+
+  .hero-card {
+    padding: 14px 14px 10px;
+    gap: 12px;
+  }
+
+  .hero-copy h1 {
+    font-size: 2rem;
+  }
+
+  .subtitle {
+    margin-top: 6px;
+    font-size: 0.86rem;
+  }
+
+  .score-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .score-card {
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 18px;
+  }
+
+  .score-label {
+    font-size: 0.68rem;
+  }
+
+  .score-value {
+    margin-top: 4px;
+    font-size: 1.3rem;
+  }
+
+  .board-card {
+    padding: 10px;
+  }
+
+  .board {
+    gap: 8px;
+    padding: 8px;
+    border-radius: 20px;
+  }
+
+  .cell,
+  .tile {
+    border-radius: 16px;
+  }
+
+  .tile {
+    font-size: 1.4rem;
+  }
+
+  .control-card {
+    padding: 14px;
+  }
+
+  .control-header h2,
+  .ideas-card h2 {
+    font-size: 1rem;
+  }
+
+  .reset-button {
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 14px;
+    font-size: 0.88rem;
+  }
+
+  .control-copy {
+    margin-top: 12px;
+    font-size: 0.88rem;
+  }
+
+  .arrow-pad {
+    margin-top: 14px;
+    gap: 8px;
+  }
+
+  .arrow-row {
+    gap: 8px;
+  }
+
+  .arrow-button {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    font-size: 1.28rem;
+  }
+
+  .ideas-list {
+    margin-top: 12px;
+    font-size: 0.88rem;
+  }
+}

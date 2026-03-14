@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2048 Game</title>
+  <link rel="stylesheet" href="style-mobilefit.css?v=3">
+</head>
+<body>
+  <main class="game-shell">
+    <section class="hero-card">
+      <div class="hero-copy">
+        <h1>2048</h1>
+        <p class="subtitle" id="statusText">Combine matching tiles to reach 2048.</p>
+      </div>
+
+      <div class="score-row" aria-label="Score information">
+        <article class="score-card score-card-main">
+          <span class="score-label">SCORE</span>
+          <strong class="score-value" id="scoreText">0</strong>
+        </article>
+        <article class="score-card score-card-best">
+          <span class="score-label">BEST</span>
+          <strong class="score-value" id="bestScoreText">0</strong>
+        </article>
+      </div>
+    </section>
+
+    <section class="board-card">
+      <div class="board" id="gameBoard" aria-label="2048 board"></div>
+    </section>
+
+    <section class="side-panel">
+      <article class="control-card">
+        <div class="control-header">
+          <h2>Controls</h2>
+          <button type="button" class="reset-button" id="resetButton">New Game</button>
+        </div>
+
+        <div class="control-copy">
+          <p>Use the keyboard arrows or the buttons below to move tiles.</p>
+          <p>Each valid move spawns one new tile.</p>
+          <p>The game ends when no more moves are possible.</p>
+        </div>
+
+        <div class="arrow-pad" aria-label="Direction buttons">
+          <button type="button" class="arrow-button arrow-up" data-direction="up" aria-label="Move up">&uarr;</button>
+          <div class="arrow-row">
+            <button type="button" class="arrow-button" data-direction="left" aria-label="Move left">&larr;</button>
+            <button type="button" class="arrow-button" data-direction="down" aria-label="Move down">&darr;</button>
+            <button type="button" class="arrow-button" data-direction="right" aria-label="Move right">&rarr;</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="control-card ideas-card">
+        <h2>Good Next Features</h2>
+        <ul class="ideas-list">
+          <li>More detailed move and merge animations</li>
+          <li>Auto-save and resume the current board</li>
+          <li>Touch swipe controls</li>
+          <li>Variant rules like 5x5 or timed mode</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <script src="script-mobilefit.js?v=3"></script>
+</body>
+</html>

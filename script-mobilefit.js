@@ -1,0 +1,309 @@
+const SIZE = 4;
+const STORAGE_KEY = "codex-2048-best-score";
+
+const boardElement = document.getElementById("gameBoard");
+const scoreText = document.getElementById("scoreText");
+const bestScoreText = document.getElementById("bestScoreText");
+const statusText = document.getElementById("statusText");
+const resetButton = document.getElementById("resetButton");
+const arrowButtons = Array.from(document.querySelectorAll("[data-direction]"));
+
+let board = [];
+let score = 0;
+let bestScore = loadBestScore();
+let won = false;
+let gameOver = false;
+
+function createEmptyBoard() {
+  return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+}
+
+function cloneBoard(sourceBoard) {
+  return sourceBoard.map((row) => [...row]);
+}
+
+function getEmptyCells(sourceBoard) {
+  const cells = [];
+
+  for (let row = 0; row < SIZE; row += 1) {
+    for (let col = 0; col < SIZE; col += 1) {
+      if (sourceBoard[row][col] === 0) {
+        cells.push([row, col]);
+      }
+    }
+  }
+
+  return cells;
+}
+
+function addRandomTile(sourceBoard) {
+  const emptyCells = getEmptyCells(sourceBoard);
+
+  if (emptyCells.length === 0) {
+    return cloneBoard(sourceBoard);
+  }
+
+  const [row, col] = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+  const nextBoard = cloneBoard(sourceBoard);
+  nextBoard[row][col] = Math.random() < 0.9 ? 2 : 4;
+  return nextBoard;
+}
+
+function createInitialBoard() {
+  let nextBoard = createEmptyBoard();
+  nextBoard = addRandomTile(nextBoard);
+  nextBoard = addRandomTile(nextBoard);
+  return nextBoard;
+}
+
+function rotateBoardClockwise(sourceBoard) {
+  const nextBoard = createEmptyBoard();
+
+  for (let row = 0; row < SIZE; row += 1) {
+    for (let col = 0; col < SIZE; col += 1) {
+      nextBoard[col][SIZE - 1 - row] = sourceBoard[row][col];
+    }
+  }
+
+  return nextBoard;
+}
+
+function rotateBoardTimes(sourceBoard, times) {
+  let nextBoard = cloneBoard(sourceBoard);
+
+  for (let index = 0; index < times; index += 1) {
+    nextBoard = rotateBoardClockwise(nextBoard);
+  }
+
+  return nextBoard;
+}
+
+function slideRowLeft(row) {
+  const filtered = row.filter((value) => value !== 0);
+  const merged = [];
+  let scoreGained = 0;
+
+  for (let index = 0; index < filtered.length; index += 1) {
+    if (filtered[index] === filtered[index + 1]) {
+      const mergedValue = filtered[index] * 2;
+      merged.push(mergedValue);
+      scoreGained += mergedValue;
+      index += 1;
+    } else {
+      merged.push(filtered[index]);
+    }
+  }
+
+  while (merged.length < SIZE) {
+    merged.push(0);
+  }
+
+  const changed = merged.some((value, index) => value !== row[index]);
+
+  return {
+    row: merged,
+    changed,
+    scoreGained
+  };
+}
+
+function moveLeft(sourceBoard) {
+  let changed = false;
+  let scoreGained = 0;
+
+  const nextBoard = sourceBoard.map((row) => {
+    const result = slideRowLeft(row);
+
+    if (result.changed) {
+      changed = true;
+    }
+
+    scoreGained += result.scoreGained;
+    return result.row;
+  });
+
+  return {
+    board: nextBoard,
+    changed,
+    scoreGained
+  };
+}
+
+function moveBoard(sourceBoard, direction) {
+  const rotations = {
+    left: 0,
+    up: 3,
+    right: 2,
+    down: 1
+  };
+
+  const rotationCount = rotations[direction];
+  const rotatedBoard = rotateBoardTimes(sourceBoard, rotationCount);
+  const moved = moveLeft(rotatedBoard);
+  const restoredBoard = rotateBoardTimes(moved.board, (4 - rotationCount) % 4);
+
+  return {
+    board: restoredBoard,
+    changed: moved.changed,
+    scoreGained: moved.scoreGained
+  };
+}
+
+function hasWon(sourceBoard) {
+  return sourceBoard.some((row) => row.some((cell) => cell >= 2048));
+}
+
+function canMove(sourceBoard) {
+  if (getEmptyCells(sourceBoard).length > 0) {
+    return true;
+  }
+
+  for (let row = 0; row < SIZE; row += 1) {
+    for (let col = 0; col < SIZE; col += 1) {
+      const current = sourceBoard[row][col];
+
+      if (row + 1 < SIZE && sourceBoard[row + 1][col] === current) {
+        return true;
+      }
+
+      if (col + 1 < SIZE && sourceBoard[row][col + 1] === current) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+function loadBestScore() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? Number(saved) : 0;
+  } catch (error) {
+    return 0;
+  }
+}
+
+function saveBestScore(nextBestScore) {
+  localStorage.setItem(STORAGE_KEY, String(nextBestScore));
+}
+
+function getStatusText() {
+  if (gameOver) {
+    return "Game over. Start a new run and try again.";
+  }
+
+  if (won) {
+    return "2048 reached. Keep going if you want a bigger tile.";
+  }
+
+  return "Combine matching tiles to reach 2048.";
+}
+
+function getTileClass(value) {
+  if (value === 0) {
+    return "tile-empty";
+  }
+
+  if (value > 2048) {
+    return "tile-super";
+  }
+
+  return `tile-${value}`;
+}
+
+function renderBoard() {
+  boardElement.innerHTML = "";
+
+  board.forEach((row, rowIndex) => {
+    row.forEach((value, colIndex) => {
+      const cell = document.createElement("div");
+      const tile = document.createElement("div");
+
+      cell.className = "cell";
+      tile.className = `tile ${getTileClass(value)}`;
+      tile.textContent = value === 0 ? "" : String(value);
+      tile.setAttribute("aria-label", value === 0 ? "Empty cell" : `Tile ${value}`);
+      tile.dataset.row = String(rowIndex);
+      tile.dataset.col = String(colIndex);
+
+      if (value !== 0) {
+        tile.classList.add("tile-pop");
+      }
+
+      cell.appendChild(tile);
+      boardElement.appendChild(cell);
+    });
+  });
+
+  scoreText.textContent = String(score);
+  bestScoreText.textContent = String(bestScore);
+  statusText.textContent = getStatusText();
+}
+
+function startNewGame() {
+  board = createInitialBoard();
+  score = 0;
+  won = false;
+  gameOver = false;
+  renderBoard();
+}
+
+function handleMove(direction) {
+  if (gameOver) {
+    return;
+  }
+
+  const result = moveBoard(board, direction);
+
+  if (!result.changed) {
+    return;
+  }
+
+  board = addRandomTile(result.board);
+  score += result.scoreGained;
+
+  if (score > bestScore) {
+    bestScore = score;
+    saveBestScore(bestScore);
+  }
+
+  if (!won && hasWon(board)) {
+    won = true;
+  }
+
+  if (!canMove(board)) {
+    gameOver = true;
+  }
+
+  renderBoard();
+}
+
+function handleKeyDown(event) {
+  const directions = {
+    ArrowUp: "up",
+    ArrowDown: "down",
+    ArrowLeft: "left",
+    ArrowRight: "right"
+  };
+
+  const direction = directions[event.key];
+
+  if (!direction) {
+    return;
+  }
+
+  event.preventDefault();
+  handleMove(direction);
+}
+
+resetButton.addEventListener("click", startNewGame);
+arrowButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    handleMove(button.dataset.direction);
+  });
+});
+window.addEventListener("keydown", handleKeyDown);
+
+renderBoard();
+startNewGame();
